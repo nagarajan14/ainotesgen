@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.sqlite3
+*.log
+*.env
+env/
+venv/
+.venv/
+
+# IDEs and system
+.vscode/
+.idea/
+.DS_Store
+
+# Uploads and runtime files
+uploads/
+backend/uploads/
+
+# Byte-compiled / optimized / DLL files
+*.pyc
+*~
+
+# macOS
+.AppleDouble
+.LSOverride
+
+# Node modules
+node_modules/

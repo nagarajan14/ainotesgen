@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AI-powered meeting assistant that automatically transcribes audio, generates summaries, extracts action items, and tracks decisions.">
+    <title>AI Meeting Assistant — Auto Notes & Action Items</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+    <!-- ══════════════ HEADER ══════════════ -->
+    <header class="app-header">
+        <div class="header-left">
+            <div class="logo">
+                <span class="logo-icon">🎙️</span>
+                <h1>Meeting<span class="accent">AI</span></h1>
+            </div>
+            <span class="version-badge">v1.0</span>
+        </div>
+        <div class="header-right">
+            <button id="theme-toggle" class="btn-icon" title="Toggle theme">
+                <span class="theme-icon">🌙</span>
+            </button>
+            <button id="history-btn" class="btn-secondary">
+                <span>📋</span> History
+            </button>
+        </div>
+    </header>
+
+    <!-- ══════════════ MAIN CONTENT ══════════════ -->
+    <main class="container">
+
+        <!-- Upload / Input Section -->
+        <section class="card upload-section" id="upload-section">
+            <div class="card-header">
+                <h2>📤 Upload Meeting Audio</h2>
+                <p class="subtitle">Upload an audio recording or paste a transcript manually</p>
+            </div>
+
+            <!-- Tab Switcher -->
+            <div class="tab-switcher">
+                <button class="tab active" data-tab="audio-tab" id="audio-tab-btn">
+                    🎵 Audio Upload
+                </button>
+                <button class="tab" data-tab="text-tab" id="text-tab-btn">
+                    📝 Paste Transcript
+                </button>
+            </div>
+
+            <!-- Audio Upload Tab -->
+            <div class="tab-content active" id="audio-tab">
+                <div class="dropzone" id="dropzone">
+                    <div class="dropzone-content">
+                        <span class="dropzone-icon">🎧</span>
+                        <p class="dropzone-text">Drag & drop your audio file here</p>
+                        <p class="dropzone-hint">or click to browse — MP3, WAV, M4A, OGG, FLAC supported</p>
+                        <input type="file" id="audio-input" accept=".mp3,.wav,.m4a,.ogg,.flac,.webm,.mp4" hidden>
+                    </div>
+                </div>
+                <div class="file-info hidden" id="file-info">
+                    <span class="file-name" id="file-name"></span>
+                    <button class="btn-icon btn-remove" id="remove-file" title="Remove file">✕</button>
+                </div>
+            </div>
+
+            <!-- Text Paste Tab -->
+            <div class="tab-content" id="text-tab">
+                <textarea
+                    id="transcript-input"
+                    class="transcript-textarea"
+                    placeholder="Paste your meeting transcript here..."
+                    rows="8"
+                ></textarea>
+            </div>
+
+            <!-- Meeting Title -->
+            <div class="input-group">
+                <label for="meeting-title">Meeting Title</label>
+                <input type="text" id="meeting-title" placeholder="e.g., Sprint Planning — May 2026" />
+            </div>
+
+            <!-- Process Button -->
+            <button class="btn-primary btn-process" id="process-btn" disabled>
+                <span class="btn-label">🚀 Process Meeting</span>
+                <span class="btn-loader hidden" id="process-loader">
+                    <span class="spinner"></span> Processing...
+                </span>
+            </button>
+        </section>
+
+        <!-- Status / Progress -->
+        <section class="card hidden" id="status-section">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <p class="status-text" id="status-text">Initializing...</p>
+        </section>
+
+        <!-- Results Section -->
+        <section class="results hidden" id="results-section">
+
+            <!-- Transcript Card -->
+            <div class="card result-card">
+                <div class="card-header">
+                    <h2>📄 Full Transcript</h2>
+                    <span class="badge" id="language-badge">EN</span>
+                </div>
+                <div class="result-content" id="transcript-output">
+                    <!-- Transcript text will be inserted here -->
+                </div>
+                <button class="btn-copy" data-target="transcript-output">📋 Copy</button>
+            </div>
+
+            <!-- Summary Card -->
+            <div class="card result-card">
+                <div class="card-header">
+                    <h2>🧠 AI Summary</h2>
+                </div>
+                <div class="result-content" id="summary-output">
+                    <!-- Summary will be inserted here -->
+                </div>
+                <button class="btn-copy" data-target="summary-output">📋 Copy</button>
+            </div>
+
+            <!-- Key Points Card -->
+            <div class="card result-card">
+                <div class="card-header">
+                    <h2>💡 Key Discussion Points</h2>
+                </div>
+                <ol class="result-list" id="keypoints-output">
+                    <!-- Key points will be inserted here -->
+                </ol>
+                <button class="btn-copy" data-target="keypoints-output">📋 Copy</button>
+            </div>
+
+            <!-- Action Items Card -->
+            <div class="card result-card">
+                <div class="card-header">
+                    <h2>✅ Action Items</h2>
+                </div>
+                <div class="table-wrapper">
+                    <table class="action-table" id="actions-output">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Task</th>
+                                <th>Assignee</th>
+                                <th>Deadline</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Action items will be inserted here -->
+                        </tbody>
+                    </table>
+                </div>
+                <button class="btn-copy" data-target="actions-output">📋 Copy</button>
+            </div>
+
+            <!-- Decisions Card -->
+            <div class="card result-card">
+                <div class="card-header">
+                    <h2>⚖️ Decisions Taken</h2>
+                </div>
+                <ol class="result-list" id="decisions-output">
+                    <!-- Decisions will be inserted here -->
+                </ol>
+                <button class="btn-copy" data-target="decisions-output">📋 Copy</button>
+            </div>
+
+        </section>
+
+        <!-- History Panel (hidden by default) -->
+        <section class="card hidden" id="history-section">
+            <div class="card-header">
+                <h2>📋 Meeting History</h2>
+                <button class="btn-icon" id="close-history" title="Close">✕</button>
+            </div>
+            <div id="history-list" class="history-list">
+                <!-- Meeting history entries will be loaded here -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ══════════════ FOOTER ══════════════ -->
+    <footer class="app-footer">
+        <p>Built with ❤️ — AI Meeting Assistant © 2026</p>
+    </footer>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
